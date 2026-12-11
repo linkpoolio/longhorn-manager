@@ -161,6 +161,7 @@ const (
 	SettingNameDataEngineLogFlags                                       = SettingName("data-engine-log-flags")
 	SettingNameDataEngineInterruptModeEnabled                           = SettingName("data-engine-interrupt-mode-enabled")
 	SettingNameDataEngineLvstoreMdPagesPerClusterRatio                  = SettingName("data-engine-lvstore-md-pages-per-cluster-ratio")
+	SettingNameDataEngineLvstoreClusterSize                             = SettingName("data-engine-lvstore-cluster-size")
 	SettingNameDataEngineRdmaPriorityClass                              = SettingName("data-engine-rdma-priority-class")
 	SettingNameFreezeFilesystemForSnapshot                              = SettingName("freeze-filesystem-for-snapshot")
 	SettingNameAutoCleanupSnapshotWhenDeleteBackup                      = SettingName("auto-cleanup-when-delete-backup")
@@ -287,6 +288,7 @@ var (
 		SettingNameSnapshotDataIntegrity,
 		SettingNameDataEngineInterruptModeEnabled,
 		SettingNameDataEngineLvstoreMdPagesPerClusterRatio,
+		SettingNameDataEngineLvstoreClusterSize,
 		SettingNameDataEngineRdmaPriorityClass,
 		SettingNameReplicaDiskSoftAntiAffinity,
 		SettingNameAllowEmptyNodeSelectorVolume,
@@ -451,6 +453,7 @@ var (
 		SettingNameDataEngineLogFlags:                                       SettingDefinitionDataEngineLogFlags,
 		SettingNameDataEngineInterruptModeEnabled:                           SettingDefinitionDataEngineInterruptModeEnabled,
 		SettingNameDataEngineLvstoreMdPagesPerClusterRatio:                  SettingDefinitionDataEngineLvstoreMdPagesPerClusterRatio,
+		SettingNameDataEngineLvstoreClusterSize:                             SettingDefinitionDataEngineLvstoreClusterSize,
 		SettingNameDataEngineRdmaPriorityClass:                              SettingDefinitionDataEngineRdmaPriorityClass,
 		SettingNameReplicaDiskSoftAntiAffinity:                              SettingDefinitionReplicaDiskSoftAntiAffinity,
 		SettingNameAllowEmptyNodeSelectorVolume:                             SettingDefinitionAllowEmptyNodeSelectorVolume,
@@ -1905,6 +1908,25 @@ var (
 		ValueIntRange: map[string]int{
 			ValueIntRangeMinimum: 100,
 			ValueIntRangeMaximum: 10000,
+		},
+	}
+
+	SettingDefinitionDataEngineLvstoreClusterSize = SettingDefinition{
+		DisplayName: "Lvstore Cluster Size",
+		Description: "Applies only to the V2 Data Engine. SPDK blobstore cluster size, in bytes, for new lvstores. " +
+			"Must be a power of 2 from 1 MiB to 1 GiB, otherwise the instance manager uses 32 MiB. " +
+			"Every lvstore served by an instance manager must have this cluster size: an instance manager " +
+			"refuses a Disk whose lvstore has a different cluster size. Change it only when all v2 Disks on " +
+			"the affected nodes are recreated. Takes effect on instance-manager restart.",
+		Category:           SettingCategoryGeneral,
+		Type:               SettingTypeInt,
+		Required:           true,
+		ReadOnly:           false,
+		DataEngineSpecific: true,
+		Default:            fmt.Sprintf("{%q:\"33554432\"}", longhorn.DataEngineTypeV2),
+		ValueIntRange: map[string]int{
+			ValueIntRangeMinimum: 1048576,
+			ValueIntRangeMaximum: 1073741824,
 		},
 	}
 

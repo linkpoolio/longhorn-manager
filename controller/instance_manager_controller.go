@@ -2146,6 +2146,16 @@ func (imc *InstanceManagerController) createInstanceManagerPodSpec(im *longhorn.
 				Value: ratio,
 			})
 		}
+		clusterSize, err := imc.ds.GetSettingValueExistedByDataEngine(types.SettingNameDataEngineLvstoreClusterSize, dataEngine)
+		if err != nil {
+			return nil, errors.Wrapf(err, "failed to get %v setting", types.SettingNameDataEngineLvstoreClusterSize)
+		}
+		if clusterSize != "" {
+			podEnv = append(podEnv, corev1.EnvVar{
+				Name:  types.EnvV2LvstoreClusterSize,
+				Value: clusterSize,
+			})
+		}
 		priorityClass, err := imc.ds.GetSettingValueExistedByDataEngine(types.SettingNameDataEngineRdmaPriorityClass, dataEngine)
 		if err != nil {
 			return nil, errors.Wrapf(err, "failed to get %v setting", types.SettingNameDataEngineRdmaPriorityClass)
